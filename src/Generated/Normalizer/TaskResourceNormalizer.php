@@ -27,15 +27,15 @@ class TaskResourceNormalizer implements DenormalizerInterface, NormalizerInterfa
     }
     public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
     {
-        if (isset($data['$ref'])) {
+        $object = new \Datenkraft\Backbone\Client\ControlServerApi\Generated\Model\TaskResource();
+        if (null === $data || false === \is_array($data)) {
+            return $object;
+        }
+        if (isset($data['$ref']) && !isset($data['type']) && !isset($data['properties']) && !isset($data['allOf'])) {
             return new Reference($data['$ref'], $context['document-origin']);
         }
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
-        }
-        $object = new \Datenkraft\Backbone\Client\ControlServerApi\Generated\Model\TaskResource();
-        if (null === $data || false === \is_array($data)) {
-            return $object;
         }
         if (\array_key_exists('taskId', $data)) {
             $object->setTaskId($data['taskId']);
@@ -87,12 +87,12 @@ class TaskResourceNormalizer implements DenormalizerInterface, NormalizerInterfa
         $dataArray = [];
         $dataArray['taskId'] = $data->getTaskId();
         $dataArray['identityId'] = $data->getIdentityId();
-        if ($data->isInitialized('projectId') && null !== $data->getProjectId()) {
+        if ($data->isInitialized('projectId')) {
             $dataArray['projectId'] = $data->getProjectId();
         }
         $dataArray['taskType'] = $data->getTaskType();
         $dataArray['taskStatus'] = $data->getTaskStatus();
-        if ($data->isInitialized('params') && null !== $data->getParams()) {
+        if ($data->isInitialized('params')) {
             $values = [];
             foreach ($data->getParams() as $key => $value) {
                 $values[$key] = $value;
@@ -100,7 +100,7 @@ class TaskResourceNormalizer implements DenormalizerInterface, NormalizerInterfa
             $dataArray['params'] = $values;
         }
         if ($data->isInitialized('notBefore') && null !== $data->getNotBefore()) {
-            $dataArray['notBefore'] = $data->getNotBefore()?->format('Y-m-d\TH:i:sP');
+            $dataArray['notBefore'] = $data->getNotBefore()->format('Y-m-d\TH:i:sP');
         }
         foreach ($data as $key_1 => $value_1) {
             if (preg_match('/.*/', (string) $key_1)) {
